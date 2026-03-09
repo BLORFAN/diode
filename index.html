@@ -1,0 +1,336 @@
+Simulation Diode
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Simulation Diode - Cours STI2D</title>
+
+<style>
+
+body{
+background:#0f172a;
+color:white;
+font-family:Arial;
+text-align:center;
+margin:0;
+}
+
+h1{
+background:#111827;
+padding:15px;
+}
+
+#info{
+background:#1e293b;
+padding:15px;
+margin:10px;
+border-radius:10px;
+}
+
+button{
+padding:10px;
+margin:10px;
+border:none;
+border-radius:6px;
+background:#22c55e;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+canvas{
+background:#020617;
+border:2px solid #334155;
+}
+
+/* signature */
+
+footer{
+margin-top:20px;
+padding:12px;
+font-size:22px;
+font-weight:bold;
+background:#111827;
+color:#38bdf8;
+letter-spacing:2px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Simulation pédagogique : Diode dans un circuit</h1>
+
+<div id="info">
+
+Circuit étudié :
+
+<br>
+
++5V → Résistance → Diode → LED → Masse
+
+<br><br>
+
+<button onclick="modeDirect()">Polarisation directe</button>
+
+<button onclick="modeInverse()">Polarisation inverse</button>
+
+<p id="etat"></p>
+
+</div>
+
+<canvas id="circuit" width="1000" height="500"></canvas>
+
+<script>
+
+let canvas=document.getElementById("circuit")
+let ctx=canvas.getContext("2d")
+
+let mode="direct"
+
+let electrons=[]
+
+for(let i=0;i<25;i++){
+
+electrons.push({
+x:100+Math.random()*600,
+y:220
+})
+
+}
+
+function drawCircuit(){
+
+ctx.clearRect(0,0,1000,500)
+
+ctx.strokeStyle="white"
+ctx.lineWidth=3
+
+ctx.beginPath()
+
+ctx.moveTo(50,220)
+ctx.lineTo(150,220)
+
+ctx.lineTo(250,220)
+
+ctx.lineTo(350,220)
+
+ctx.lineTo(450,220)
+
+ctx.lineTo(550,220)
+
+ctx.lineTo(650,220)
+
+ctx.lineTo(750,220)
+
+ctx.stroke()
+
+ctx.fillStyle="yellow"
+ctx.fillRect(40,200,20,40)
+
+ctx.fillStyle="white"
+ctx.fillText("+5V",35,190)
+
+ctx.strokeStyle="orange"
+ctx.strokeRect(200,200,60,40)
+
+ctx.fillStyle="white"
+ctx.fillText("R",225,225)
+
+drawDiodeSymbol()
+
+drawLED()
+
+ctx.fillStyle="white"
+ctx.fillText("GND",760,230)
+
+drawStructure()
+
+drawTheory()
+
+}
+
+function drawDiodeSymbol(){
+
+ctx.strokeStyle="white"
+ctx.lineWidth=3
+
+if(mode=="direct"){
+
+ctx.beginPath()
+ctx.moveTo(350,200)
+ctx.lineTo(350,240)
+ctx.lineTo(400,220)
+ctx.closePath()
+ctx.stroke()
+
+ctx.beginPath()
+ctx.moveTo(420,200)
+ctx.lineTo(420,240)
+ctx.stroke()
+
+}
+
+else{
+
+ctx.beginPath()
+ctx.moveTo(420,200)
+ctx.lineTo(420,240)
+ctx.lineTo(370,220)
+ctx.closePath()
+ctx.stroke()
+
+ctx.beginPath()
+ctx.moveTo(350,200)
+ctx.lineTo(350,240)
+ctx.stroke()
+
+}
+
+ctx.fillStyle="white"
+ctx.fillText("Anode (+)",330,180)
+ctx.fillText("Cathode (-)",410,180)
+
+}
+
+function drawLED(){
+
+ctx.strokeStyle="cyan"
+
+ctx.beginPath()
+ctx.arc(550,220,20,0,Math.PI*2)
+ctx.stroke()
+
+if(mode=="direct"){
+
+ctx.fillStyle="lime"
+
+ctx.beginPath()
+ctx.arc(550,220,18,0,Math.PI*2)
+ctx.fill()
+
+}
+
+ctx.fillStyle="white"
+ctx.fillText("LED",540,260)
+
+}
+
+function drawElectrons(){
+
+electrons.forEach(e=>{
+
+if(mode=="direct"){
+
+e.x+=2
+
+if(e.x>750) e.x=100
+
+}
+
+if(mode=="inverse"){
+
+if(e.x<350)
+e.x+=2
+
+}
+
+ctx.fillStyle="lime"
+
+ctx.beginPath()
+ctx.arc(e.x,e.y,4,0,Math.PI*2)
+ctx.fill()
+
+})
+
+}
+
+function drawStructure(){
+
+ctx.fillStyle="white"
+ctx.fillText("Structure interne PN",780,60)
+
+ctx.fillStyle="red"
+ctx.fillRect(780,90,80,60)
+
+ctx.fillStyle="white"
+ctx.fillText("Zone P",805,125)
+
+ctx.fillStyle="blue"
+ctx.fillRect(880,90,80,60)
+
+ctx.fillStyle="white"
+ctx.fillText("Zone N",905,125)
+
+ctx.fillStyle="yellow"
+ctx.fillRect(860,90,20,60)
+
+ctx.fillStyle="white"
+ctx.fillText("Jonction PN",810,170)
+
+}
+
+function drawTheory(){
+
+ctx.fillStyle="white"
+
+ctx.fillText("Modèles de diode :",760,230)
+
+ctx.fillText("Diode idéale : Vd = 0 V",760,255)
+
+ctx.fillText("Diode réelle :",760,285)
+
+ctx.fillText("Silicium : 0.6 à 0.7 V",760,305)
+
+ctx.fillText("Germanium : ≈ 0.3 V",760,325)
+
+ctx.fillText("Schottky : 0.2 à 0.4 V",760,345)
+
+ctx.fillText("LED : 1.8 à 3.3 V",760,365)
+
+}
+
+function animate(){
+
+drawCircuit()
+drawElectrons()
+
+requestAnimationFrame(animate)
+
+}
+
+animate()
+
+function modeDirect(){
+
+mode="direct"
+
+document.getElementById("etat").innerHTML=
+"Polarisation directe : la tension dépasse la tension de seuil → la diode conduit."
+
+}
+
+function modeInverse(){
+
+mode="inverse"
+
+document.getElementById("etat").innerHTML=
+"Polarisation inverse : la diode bloque le courant."
+
+}
+
+</script>
+
+<footer>
+
+M. BLORFAN 2026
+
+</footer>
+
+</body>
+</html>
+```
